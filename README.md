@@ -6,4 +6,11 @@
 dotnet add package DragoAnt.EntityFrameworkCore.StaticMigrations
 ```
 
+## Requirements
+
+| What | Needed |
+| --- | --- |
+| .NET | 7, 8 or 9 |
+| EF Core | the version that belongs to it: 7, 8 or 9 |
+
 Part of [DragoAnt](https://github.com/DragoAnt) open-source .NET libraries.
