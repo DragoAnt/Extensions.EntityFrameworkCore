@@ -29,7 +29,7 @@ public abstract class ConventionsStaticMigration : StaticMigration, IStaticSqlMi
     /// <inheritdoc />
     public virtual IEnumerable<MigrationOperation> GetApplyOperations()
     {
-        return Context.Model.GetEntityTypes().Where(e => e.BaseType is null).OrderBy(e => e.Name)
+        return Context.Model.GetEntityTypes().Where(e => e.BaseType is null).OrderBy(e => e.Name, StringComparer.Ordinal)
             .SelectMany(GetApplyOperations);
     }
 

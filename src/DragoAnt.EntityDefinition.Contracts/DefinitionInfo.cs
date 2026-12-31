@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 
 namespace DragoAnt.EntityDefinition.Contracts;
 
@@ -14,7 +15,7 @@ public abstract class DefinitionInfo
 
     public virtual string? ConvertToString(object? val)
     {
-        return val?.ToString();
+        return val is IFormattable formattable ? formattable.ToString(null, CultureInfo.InvariantCulture) : val?.ToString();
     }
 
     public string Name { get; }

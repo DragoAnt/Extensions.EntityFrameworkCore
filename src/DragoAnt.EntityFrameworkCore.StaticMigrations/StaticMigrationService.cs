@@ -53,9 +53,17 @@ public class StaticMigrationsService : IStaticMigrationsService
         foreach (var migrationItem in items)
         {
             var row = historyRows.FirstOrDefault(r => r.Name == migrationItem.Name);
-            yield return new(migrationItem, row, row == null || !row.Hash.SequenceEqual(migrationItem.GetHash()));
+            yield return new(migrationItem, row, row == null || !IsUpToDate(row.Hash, migrationItem.Migration));
         }
     }
+
+    /// <summary>
+    /// A former hash stays in the database until the migration runs again for another reason. So a check writes nothing,
+    /// and an application that still has the former package does not find a hash it does not know.
+    /// </summary>
+    private static bool IsUpToDate(byte[] storedHash, IStaticSqlMigration migration)
+        => storedHash.SequenceEqual(migration.GetHash())
+           || (migration is IFormerHashes former && former.GetFormerHashes().Any(storedHash.SequenceEqual));
 
     internal IEnumerable<StaticMigrationRunItem<IStaticSqlMigration>> GetRunItems(
         IEnumerable<StaticMigrationItem<IStaticSqlMigration>> items, 

@@ -8,6 +8,10 @@ public class EnumTable
 {
     public static EnumTable Create<T>()
         where T : struct, Enum
+        => Create<T>(EnumTextRules.Default);
+
+    internal static EnumTable Create<T>(EnumTextRules rules)
+        where T : struct, Enum
     {
         var enumType = typeof(T);
         var enumTableAttribute = enumType.GetCustomAttribute<EnumTableAttribute>();
@@ -17,18 +21,20 @@ public class EnumTable
         var enumMembers = enumType.GetMembers(BindingFlags.Static | BindingFlags.Public);
 
         var rows = new List<EnumTableRow>(enumMembers.Length);
-        rows.AddRange(enumMembers.Select(member => EnumTableRow.Create(enumType, valueType, member)));
+        rows.AddRange(enumMembers.Select(member => EnumTableRow.Create(enumType, valueType, member, rules)));
 
         if (Attribute.IsDefined(enumType, typeof(FlagsAttribute)))
         {
-            AddValueCombinations<T>(valueType, rows);
+            AddValueCombinations<T>(valueType, rows, rules);
         }
 
         rows.Sort((one, other) => string.Compare(one.Name, other.Name, StringComparison.Ordinal));
         return new EnumTable(tableName, enumType, valueType, rows);
     }
 
-    public static EnumTable FromEnum(Type enumType)
+    public static EnumTable FromEnum(Type enumType) => FromEnum(enumType, EnumTextRules.Default);
+
+    internal static EnumTable FromEnum(Type enumType, EnumTextRules rules)
     {
         if (enumType == null)
         {
@@ -39,17 +45,17 @@ public class EnumTable
             throw new ArgumentException("Type must be enum", nameof(enumType));
         }
 
-        var methodInfo = typeof(EnumTable).GetMethod(nameof(Create), BindingFlags.Public | BindingFlags.Static);
+        var methodInfo = typeof(EnumTable).GetMethod(nameof(Create), BindingFlags.NonPublic | BindingFlags.Static);
         var createMethod = methodInfo!.MakeGenericMethod(enumType);
 
-        return (EnumTable)createMethod.Invoke(null, null)!;
+        return (EnumTable)createMethod.Invoke(null, [rules])!;
     }
 
-    private static void AddValueCombinations<T>(Type valueType, List<EnumTableRow> rows) 
+    private static void AddValueCombinations<T>(Type valueType, List<EnumTableRow> rows, EnumTextRules rules)
         where T : struct, Enum
     {
         var combos = GetEnumValueCombinations<T>();
-        rows.AddRange(combos.Select(item => EnumTableRow.CreateFromCombinedEnumValue(valueType, item)));
+        rows.AddRange(combos.Select(item => EnumTableRow.CreateFromCombinedEnumValue(valueType, item, rules)));
     }
 
     /// <summary>

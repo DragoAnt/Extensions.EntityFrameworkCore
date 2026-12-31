@@ -7,7 +7,7 @@ using DragoAnt.StaticMigrations;
 
 namespace DragoAnt.EntityFrameworkCore.StaticMigrations.Enums;
 
-public abstract class EnumsStaticMigration : StaticMigration, IStaticSqlMigration
+public abstract class EnumsStaticMigration : StaticMigration, IStaticSqlMigration, IFormerHashes
 {
     protected const string KeyColumnName = "Id";
 
@@ -21,9 +21,14 @@ public abstract class EnumsStaticMigration : StaticMigration, IStaticSqlMigratio
     }
 
     /// <inheritdoc />
-    protected override byte[] GetHashInternal()
+    protected override byte[] GetHashInternal() => ComputeHash(EnumTextRules.Default);
+
+    /// <inheritdoc />
+    IEnumerable<byte[]> IFormerHashes.GetFormerHashes() => EnumTextRules.Former.Select(ComputeHash);
+
+    private byte[] ComputeHash(EnumTextRules rules)
     {
-        var items = GetEnumTables().OrderBy(x => x.Table.TableName).Select(x => new
+        var items = Context.Model.ExtractEnumTables(rules).OrderBy(x => x.Table.TableName, rules.Names).Select(x => new
         {
             Schema = SchemaName,
             Table = new
@@ -42,7 +47,7 @@ public abstract class EnumsStaticMigration : StaticMigration, IStaticSqlMigratio
                     Parent = p.DeclaringType.GetIdentifier()
 #endif
                 })
-                .OrderBy(t => t.Parent).ThenBy(p => p.Property.Name)
+                .OrderBy(t => t.Parent).ThenBy(p => p.Property.Name, rules.Names)
                 .Select(t => new
                 {
                     t.Parent,

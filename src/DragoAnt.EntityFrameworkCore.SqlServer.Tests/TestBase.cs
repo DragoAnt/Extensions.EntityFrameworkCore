@@ -22,6 +22,6 @@ public class TestBase
         protected static string GenerateUniqueDbName() => $"{DbName}_{Guid.NewGuid():N}";
         
     protected static string GetConnectionString(string dbName)
-        => $"Server=localhost,14330;Database={dbName};User Id=sa;Password=SqlQWERTY123;; TrustServerCertificate=True;";
+        => $"Server=127.0.0.1,14330;Database={dbName};User Id=sa;Password=SqlQWERTY123;; TrustServerCertificate=True;";
     //      => $@"Data Source=.\SQLEXPRESS;Initial Catalog={dbName};Integrated Security=SSPI;Encrypt=False";
 }
