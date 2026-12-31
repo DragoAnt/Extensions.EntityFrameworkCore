@@ -9,6 +9,9 @@ namespace DragoAnt.EntityFrameworkCore.StaticMigrations.Enums;
 public class EnumTableRow
 {
     public static EnumTableRow Create(Type enumType, Type valueType, MemberInfo member)
+        => Create(enumType, valueType, member, EnumTextRules.Default);
+
+    internal static EnumTableRow Create(Type enumType, Type valueType, MemberInfo member, EnumTextRules rules)
     {
         var name = member.Name;
 
@@ -19,24 +22,28 @@ public class EnumTableRow
         var description = member.GetCustomAttribute<DescriptionAttribute>();
 
         return new EnumTableRow(value, enumValue, name,
-            display?.GetName() ?? displayName?.DisplayName ?? name,
-            display?.GetDescription() ?? description?.Description ?? string.Empty);
+            rules.InLanguage(() => display?.GetName()) ?? displayName?.DisplayName ?? name,
+            rules.InLanguage(() => display?.GetDescription()) ?? description?.Description ?? string.Empty);
     }
 
     public static EnumTableRow CreateFromCombinedEnumValue<T>(Type valueType, T enumItem)
         where T : Enum
+        => CreateFromCombinedEnumValue(valueType, enumItem, EnumTextRules.Default);
+
+    internal static EnumTableRow CreateFromCombinedEnumValue<T>(Type valueType, T enumItem, EnumTextRules rules)
+        where T : Enum
     {
-        var name = SortCombinedEnumName(enumItem.ToString());
+        var name = SortCombinedEnumName(enumItem.ToString(), rules.Names);
         var value = Convert.ChangeType(enumItem, valueType);
         var rawValue = value.ToString() ?? string.Empty;
 
         return new EnumTableRow(value, rawValue, name, name, string.Empty, true);
     }
 
-    private static string SortCombinedEnumName(string name)
+    private static string SortCombinedEnumName(string name, StringComparer comparer)
     {
         var parts = name.Split(',').Select(p => p.Trim()).ToList();
-        parts.Sort();
+        parts.Sort(comparer);
         return string.Join(", ", parts);
     }
 

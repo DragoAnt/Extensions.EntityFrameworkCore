@@ -71,7 +71,7 @@ CREATE TRIGGER [{suffix}_SoftDelete{NameSuffix}]
             };
         }
 
-        foreach (var property in entity.GetProperties().OrderBy(p => p.Name))
+        foreach (var property in entity.GetProperties().OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             if (property.FindAnnotation(ConventionsAnnotationNames.ColumnTriggerInsert) is { } columnTriggerInsert)
             {

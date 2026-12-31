@@ -4,7 +4,7 @@ using DragoAnt.StaticMigrations;
 
 namespace DragoAnt.EntityFrameworkCore.StaticMigrations;
 
-public sealed class ResStaticSqlMigration : StaticMigration, IStaticSqlMigration
+public sealed class ResStaticSqlMigration : StaticMigration, IStaticSqlMigration, IFormerHashes
 {
     private readonly ResFile? _applyResFile;
     private readonly ResFile? _revertResFile;
@@ -19,11 +19,10 @@ public sealed class ResStaticSqlMigration : StaticMigration, IStaticSqlMigration
         _revertResFile = revertResFile;
     }
 
-    protected override byte[] GetHashInternal()
-    {
-        using var stream = (_applyResFile ?? _revertResFile)?.ReadStream() ?? new MemoryStream([0]);
-        return GetHashAlgorithm().ComputeHash(stream);
-    }
+    protected override byte[] GetHashInternal() => SqlFileHash.Compute((_applyResFile ?? _revertResFile)!);
+
+    /// <inheritdoc />
+    IEnumerable<byte[]> IFormerHashes.GetFormerHashes() => SqlFileHash.ComputeFormer((_applyResFile ?? _revertResFile)!);
 
     /// <inheritdoc />
     public IEnumerable<MigrationOperation> GetRevertOperations()
